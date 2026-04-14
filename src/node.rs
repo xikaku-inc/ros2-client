@@ -1172,29 +1172,27 @@ impl Node {
   }
 
   pub(crate) fn get_publisher_count(&self, subscription_guid: GUID) -> usize {
+    // A missing entry just means no publisher has matched yet — normal state
+    // before discovery completes. Return 0 silently.
     self
       .readers_to_remote_writers
       .lock()
       .unwrap()
       .get(&subscription_guid)
       .map(BTreeSet::len)
-      .unwrap_or_else(|| {
-        error!("get_publisher_count: Subscriber {subscription_guid:?} not known to node.");
-        0
-      })
+      .unwrap_or(0)
   }
 
   pub(crate) fn get_subscription_count(&self, publisher_guid: GUID) -> usize {
+    // A missing entry just means no subscriber has matched yet — normal state
+    // before discovery completes. Return 0 silently.
     self
       .writers_to_remote_readers
       .lock()
       .unwrap()
       .get(&publisher_guid)
       .map(BTreeSet::len)
-      .unwrap_or_else(|| {
-        error!("get_subscription_count: Publisher {publisher_guid:?} not known to node.");
-        0
-      })
+      .unwrap_or(0)
   }
 
   /// Borrow the Subscription to our ROSOut Reader.
